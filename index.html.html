@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Christmas Risk Jeopardy</title>
+<style>
+:root{--navy:#102b52;--blue:#174b83;--gold:#ffd45a;--red:#bd2635;--green:#16734a;--cream:#fff9e9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 15%,#ffffff20 0 2px,transparent 3px),linear-gradient(145deg,#073b2c,#092b35);background-size:35px 35px,auto;color:#fff;font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+header{text-align:center;padding:16px 10px;background:linear-gradient(90deg,#a8172a,#d12b36,#a8172a);border-bottom:5px solid var(--gold)}
+h1{margin:0;font-size:clamp(1.5rem,4vw,2.7rem);text-shadow:2px 3px #5b1018}header p{margin:5px 0 0;color:#fff0b5;font-weight:bold}
+.wrap{max-width:1500px;margin:auto;padding:14px}.panel{background:var(--cream);color:#1d2b37;border:4px solid var(--gold);border-radius:18px;padding:14px;box-shadow:0 8px 24px #0005}
+#setup{max-width:850px;margin:22px auto}.setup-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin:12px 0}.setup-team{display:flex;gap:8px;align-items:center}.setup-team input{flex:1;min-width:0}
+input,select,button{font:inherit;border-radius:10px;padding:10px;border:2px solid #d5ded8}button{font-weight:bold;cursor:pointer;transition:.12s;box-shadow:0 3px 0 #0002}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button:active{transform:translateY(2px);box-shadow:none}
+.primary{background:var(--red);color:white;border-color:#921827}.green{background:var(--green);color:white;border-color:#0c4e32}.gold{background:var(--gold);color:#513b00;border-color:#d4a72e}.dark{background:#173b68;color:white;border-color:#0b2749}.soft{background:#eaf0ec;color:#18352a}.danger{background:#70212b;color:white}
+.topbar{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:12px}.topbar h2{margin:0;color:#155b3b}.small{font-size:.88rem;color:#627169}
+.layout{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(260px,1fr);gap:14px;align-items:start}
+.board-wrap{overflow-x:auto}.board{display:grid;grid-template-columns:repeat(5,minmax(125px,1fr));gap:7px;min-width:680px}
+.category{background:linear-gradient(145deg,#164d85,#0d2d59);color:#fff;text-align:center;padding:14px 6px;border-radius:9px;font-weight:900;min-height:78px;display:flex;align-items:center;justify-content:center;text-transform:uppercase;line-height:1.15;border:2px solid #f2cb53}
+.tile{background:linear-gradient(145deg,#1c5794,#123765);color:#ffdc66;border:2px solid #6d9ac7;border-radius:9px;min-height:75px;font-size:clamp(1.35rem,3vw,2rem);font-weight:1000;text-shadow:1px 2px #0005}
+.tile.used{background:#dce4df;color:#7b8981;border-color:#c3cec6;box-shadow:none;cursor:not-allowed;text-decoration:line-through}
+.tile.daily{position:relative}.tile.daily:after{content:"🎁";position:absolute;font-size:17px;right:5px;top:3px}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.team{border:3px solid var(--c);border-radius:11px;padding:8px;background:#fff;cursor:pointer;color:#20312b;min-width:0}.team.active{background:#fff0bc;outline:3px solid var(--gold);transform:scale(1.025)}.team b{display:block;overflow-wrap:anywhere}.team strong{font-size:1.45rem;color:var(--c)}
+.picker{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}.picker button{font-size:.85rem;padding:7px;border-color:#b8c8be}
+.controls{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.controls button{flex:1}
+.question-modal{position:fixed;inset:0;background:#061c2feF;z-index:5;display:flex;align-items:center;justify-content:center;padding:14px}
+.question-card{width:min(850px,100%);max-height:94vh;overflow:auto;background:var(--cream);color:#192d3b;border:6px solid var(--gold);border-radius:22px;padding:20px;text-align:center}
+.qmeta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#176341;font-weight:900}.points{font-size:1.1rem;background:#ffe7a1;padding:7px 12px;border-radius:30px}
+.qtext{font-size:clamp(1.4rem,4vw,2.6rem);font-weight:900;margin:18px 0;min-height:90px;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.qemoji{font-size:clamp(3.8rem,12vw,7rem);line-height:1.2}.answer{font-size:clamp(1.2rem,3vw,2rem);color:#b51e2d;font-weight:1000;min-height:38px;margin:12px}
+.stealbox{background:#e8f3ec;border:2px dashed #5c9a72;padding:10px;border-radius:12px;margin-top:12px}
+#results{position:fixed;inset:0;background:#041e18ee;z-index:8;display:flex;align-items:center;justify-content:center;padding:14px}.result-card{background:var(--cream);color:#1d2b37;border:6px solid var(--gold);border-radius:22px;padding:22px;width:min(650px,100%);max-height:90vh;overflow:auto;text-align:center}.cup{font-size:5rem;animation:bob .8s infinite alternate}@keyframes bob{to{transform:translateY(-12px) rotate(6deg)}}
+.hidden{display:none!important}.tag{display:inline-block;padding:6px 10px;border-radius:30px;background:#e5f2e9;color:#155b3b;font-weight:900}.finalbox{background:#fff0c4;border:2px dashed #d4a72e;padding:12px;border-radius:12px;margin:10px 0}
+.confetti{position:fixed;top:-25px;z-index:10;font-size:24px;animation:fall 3.2s linear forwards;pointer-events:none}@keyframes fall{to{transform:translateY(110vh) rotate(650deg);opacity:0}}
+
+body:fullscreen{overflow:auto;background:linear-gradient(145deg,#073b2c,#092b35)}
+body:fullscreen .wrap{max-width:1700px;padding:20px}
+body:fullscreen .board{gap:10px}
+body:fullscreen .tile{min-height:clamp(78px,10vh,125px);font-size:clamp(1.7rem,3vw,2.7rem)}
+body:fullscreen .category{font-size:clamp(1rem,1.5vw,1.35rem);min-height:clamp(76px,10vh,120px)}
+body:fullscreen .panel{padding:18px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}@media(max-width:520px){.setup-grid{grid-template-columns:1fr}.wrap{padding:8px}.panel{padding:10px}.teams{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header><h1>🎄 CHRISTMAS RISK JEOPARDY 🎄</h1><p>Choose a category • Pick your points • Take the challenge!</p></header>
+<section id="setup" class="wrap"><div class="panel">
+<h2 style="color:#176b43">🎅 Team Setup</h2><label><b>Number of teams: </b><select id="teamCount"><option>6</option><option>7</option><option selected>8</option></select></label>
+<div id="teamInputs" class="setup-grid"></div>
+<button class="primary" id="start">🎄 START GAME</button>
+<p class="small">Teacher tip: connect your laptop to the projector. This game works offline in your browser.</p>
+</div></section>
+<main id="game" class="wrap hidden">
+<div class="topbar"><h2>⭐ CHRISTMAS GAME BOARD</h2><div><span class="tag" id="turnLabel">Team 1's turn</span> <button class="gold" id="music">🔊 Music ON</button> <button class="dark" id="fullscreenBtn">⛶ Full Screen</button></div></div>
+<div class="layout">
+<section class="panel">
+<div class="board-wrap"><div class="board" id="board"></div></div>
+<div class="controls"><button class="dark" id="randomTeam">🎲 Random Team</button><button class="gold" id="finalJeopardy">⭐ Final Jeopardy</button><button class="danger" id="reset">↻ Reset Game</button></div>
+<p class="small">Choose a tile to open a question. Used tiles turn grey. 🎁 = Daily Double (double points).</p>
+</section>
+<aside class="panel">
+<h2 style="color:#176b43;margin:0 0 10px">🏆 SCOREBOARD</h2><div id="teams" class="teams"></div>
+<hr><b>Switch active team:</b><div id="picker" class="picker"></div>
+<p class="small">The highlighted team is the one currently answering. Scores update automatically after you mark the answer.</p>
+<div class="controls"><button class="soft" id="musicHelp">🔔 Sound controls</button></div>
+</aside>
+</div></main>
+<div id="question" class="question-modal hidden"><div class="question-card">
+<div class="qmeta"><span id="qcat">CATEGORY</span><span class="points" id="qpoints">100 POINTS</span></div>
+<div class="qtext" id="qtext"></div><div class="answer" id="qanswer"></div>
+<div id="steal" class="stealbox hidden"><b>🔁 STEAL CHANCE!</b><p id="stealText">Choose another team to try.</p><div id="stealPicker" class="picker" style="justify-content:center"></div></div>
+<div class="controls"><button class="gold" id="reveal">👀 Reveal Answer</button><button class="green" id="correct">✅ Correct</button><button class="danger" id="incorrect">❌ Incorrect</button></div>
+<div class="controls"><button class="soft" id="closeQ">Close Question</button><button class="dark" id="skipQ">Skip / No Score</button></div>
+<p class="small">Correct answer: add the tile value. Incorrect answer: subtract the tile value. Daily Double: double the tile value.</p>
+</div></div>
+<div id="finalModal" class="question-modal hidden"><div class="question-card">
+<div class="qmeta"><span>⭐ FINAL JEOPARDY</span><span class="points">WAGER + THINK!</span></div>
+<h2>🎁 Christmas Final Challenge</h2><div class="qtext" id="finalClue">What do we decorate with lights and a star?</div>
+<div class="answer" id="finalAnswer"></div>
+<p class="small">Each team can wager points. Enter the wager, then reveal the answer and mark each team correct or incorrect.</p>
+<div id="wagers"></div>
+<div class="controls"><button class="gold" id="revealFinal">👀 Reveal Answer</button><button class="green" id="scoreFinal">Finish & Show Results</button><button class="soft" id="closeFinal">Back to Board</button></div>
+</div></div>
+<div id="results" class="hidden"><div class="result-card"><div class="cup">🏆</div><h1 style="color:#b51e2d">MERRY CHRISTMAS!</h1><h2 id="winner"></h2><div id="rankings"></div><h2 style="color:#176b43">GREAT JOB, EVERYONE! 🎉</h2><button class="primary" id="backResults">Back to Board</button></div></div>
+<script>
+const categories=[
+ {name:"🎅 Christmas Pictures",qs:[
+  ["🎅","Who says “Ho! Ho! Ho!”?","Santa Claus"],
+  ["🎄","What is green and has decorations?","Christmas tree"],
+  ["🦌","What animal helps Santa?","Reindeer"],
+  ["🛷","What does Santa ride?","Sleigh"],
+  ["☃️","What can you make with snow?","Snowman"]]},
+ {name:"🔤 Unscramble",qs:[
+  ["T A N S A","Put the letters in order: T A N S A","SANTA"],
+  ["E E R T","Put the letters in order: E E R T","TREE"],
+  ["T F I G","Put the letters in order: T F I G","GIFT"],
+  ["L L E B","Put the letters in order: L L E B","BELL"],
+  ["W O N S","Put the letters in order: W O N S","SNOW"]]},
+ {name:"💡 Guess the Word",qs:[
+  ["💭","I say “Ho! Ho! Ho!” Who am I?","Santa Claus"],
+  ["💭","I am white. I fall from the sky.","Snow"],
+  ["💭","You wear me around your neck.","Scarf"],
+  ["💭","I am a sweet red and white candy.","Candy cane"],
+  ["💭","I have wings. Who am I?","Angel"]]},
+ {name:"🎁 Christmas Things",qs:[
+  ["🎀","What do you tie on a present?","Ribbon"],
+  ["🧦","What do you hang up for Santa?","Stocking"],
+  ["🔔","What goes “ding-dong”?","Bell"],
+  ["🧤","What do you wear on your hands?","Gloves"],
+  ["🕯️","What can you light to make a small flame?","Candle"]]},
+ {name:"❄️ Christmas Fun",qs:[
+  ["⭐","What can go on top of a Christmas tree?","Star"],
+  ["🍪","What Christmas cookie looks like a person?","Gingerbread man"],
+  ["🧝","Who helps Santa?","Elf"],
+  ["🌿","What round decoration can go on a door?","Wreath"],
+  ["❄️","What is a small piece of snow called?","Snowflake"]]}
+];
+const colors=["#c52d3c","#198754","#2877bf","#9654b5","#e67e22","#078c91","#d34b86","#71852a"];
+let teams=[],active=0,used=new Set(),selected=null,stealMode=false,stealTeam=null,daily=new Set(),musicOn=true,audio=null,musicTimer=null;
+const $=id=>document.getElementById(id);
+function buildInputs(){let n=+$("teamCount").value;$("teamInputs").innerHTML="";for(let i=0;i<n;i++){let d=document.createElement("div");d.className="setup-team";d.innerHTML=`<span style="background:${colors[i]};color:white;border-radius:20px;padding:7px;font-weight:bold">TEAM ${i+1}</span><input maxlength="22" value="Team ${i+1}" aria-label="Team ${i+1} name">`;$("teamInputs").append(d)}}
+$("teamCount").onchange=buildInputs;buildInputs();
+$("start").onclick=()=>{teams=[...$("teamInputs").querySelectorAll("input")].map((x,i)=>({name:x.value.trim()||`Team ${i+1}`,score:0,color:colors[i]}));active=0;used.clear();daily.clear();$("setup").classList.add("hidden");$("game").classList.remove("hidden");buildBoard();renderTeams();startMusic();};
+function buildBoard(){let b=$("board");b.innerHTML="";categories.forEach((c,ci)=>{let h=document.createElement("div");h.className="category";h.textContent=c.name;b.append(h)});for(let qi=0;qi<5;qi++)categories.forEach((c,ci)=>{let id=ci+"-"+qi,btn=document.createElement("button");btn.className="tile";btn.textContent=(qi+1)*100;if(used.has(id)){btn.classList.add("used");btn.disabled=true;}else if(daily.has(id)){btn.classList.add("daily")}btn.onclick=()=>openQuestion(ci,qi,id);b.append(btn)});}
+function renderTeams(){ $("teams").innerHTML="";$("picker").innerHTML="";teams.forEach((t,i)=>{let card=document.createElement("div");card.className="team"+(i===active?" active":"");card.style.setProperty("--c",t.color);card.innerHTML=`<b>${esc(t.name)} ${i===active?"⭐":""}</b><strong>${t.score}</strong><small> points</small>`;card.onclick=()=>setActive(i);$("teams").append(card);let bt=document.createElement("button");bt.textContent=t.name;bt.style.borderColor=t.color;bt.onclick=()=>setActive(i);$("picker").append(bt)});$("turnLabel").textContent=teams[active].name+"'s turn";}
+function setActive(i){active=i;renderTeams()}
+function esc(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function openQuestion(ci,qi,id){if(used.has(id))return;selected={ci,qi,id,value:(qi+1)*100};if(!daily.size&&Math.random()<.22){daily.add(id);selected.daily=true;selected.value*=2;buildBoard()}else selected.daily=daily.has(id);stealMode=false;stealTeam=null;let q=categories[ci].qs[qi];$("qcat").textContent=categories[ci].name;$("qpoints").textContent=selected.value+" POINTS"+(selected.daily?" 🎁 DAILY DOUBLE!":"");$("qtext").innerHTML=`<div class="qemoji">${q[0]}</div><div>${q[1]}</div>`;$("qanswer").textContent="";$("steal").classList.add("hidden");$("question").classList.remove("hidden");}
+$("reveal").onclick=()=>{$("qanswer").textContent="Answer: "+categories[selected.ci].qs[selected.qi][2];};
+$("correct").onclick=()=>{teams[active].score+=selected.value;finishTile(`${teams[active].name} earns ${selected.value} points! 🎉`);};
+$("incorrect").onclick=()=>{teams[active].score-=selected.value;renderTeams();stealMode=true;$("steal").classList.remove("hidden");$("stealText").textContent=`${teams[active].name} loses ${selected.value} points. Choose another team to steal for ${selected.value} points!`;$("stealPicker").innerHTML="";teams.forEach((t,i)=>{if(i===active)return;let b=document.createElement("button");b.textContent=t.name;b.style.borderColor=t.color;b.onclick=()=>attemptSteal(i);$("stealPicker").append(b)});$("qanswer").textContent="";$("status");};
+function attemptSteal(i){active=i;renderTeams();$("stealText").textContent=teams[i].name+" is trying to steal!";$("stealPicker").innerHTML="";let yes=document.createElement("button");yes.className="green";yes.textContent="✅ Correct steal";yes.onclick=()=>{teams[i].score+=selected.value;finishTile(`${teams[i].name} steals ${selected.value} points!`)};let no=document.createElement("button");no.className="danger";no.textContent="❌ Incorrect steal";no.onclick=()=>{finishTile(`${teams[i].name} did not steal the points.`)};$("stealPicker").append(yes,no);$("qanswer").textContent="Teacher: reveal the answer before marking the steal."}
+function finishTile(message){used.add(selected.id);$("qanswer").textContent=message;renderTeams();buildBoard();celebrate();setTimeout(()=>$("question").classList.add("hidden"),1300);selected=null;}
+$("closeQ").onclick=()=>{$("question").classList.add("hidden");};$("skipQ").onclick=()=>{if(selected){used.add(selected.id);buildBoard();}$("question").classList.add("hidden");selected=null;};
+$("randomTeam").onclick=()=>{setActive(Math.floor(Math.random()*teams.length));};
+$("reset").onclick=()=>{if(confirm("Reset all scores and used questions?")){teams.forEach(t=>t.score=0);active=0;used.clear();daily.clear();buildBoard();renderTeams();}};
+function showResults(){let sorted=[...teams].sort((a,b)=>b.score-a.score);$("winner").textContent="🎉 "+sorted[0].name+" wins! 🎉";$("rankings").innerHTML=sorted.map((t,i)=>`<p style="font-size:1.15rem"><b>${["🥇","🥈","🥉"][i]||"⭐"} ${esc(t.name)}</b> — ${t.score} points</p>`).join("");$("results").classList.remove("hidden");celebrate(45)}
+$("finalJeopardy").onclick=()=>{if(!teams.length)return;$("wagers").innerHTML=teams.map((t,i)=>`<div style="display:flex;align-items:center;gap:8px;margin:6px 0"><b style="min-width:100px;text-align:left">${esc(t.name)}</b><input type="number" min="0" max="${Math.max(0,t.score)}" value="${Math.max(0,Math.floor(t.score/2))}" id="w${i}" style="width:100px"><span>points wager</span><button class="soft" id="f${i}">Mark correct</button><span id="m${i}"></span></div>`).join("");teams.forEach((t,i)=>{$("f"+i).onclick=()=>{let wager=Math.max(0,Math.min(t.score,Number($("w"+i).value)||0));$("w"+i).dataset.correct="yes";$("m"+i).textContent="✓ +"+wager;$("m"+i).dataset.wager=wager;};});$("finalAnswer").textContent="";$("finalModal").classList.remove("hidden");};
+$("revealFinal").onclick=()=>{$("finalAnswer").textContent="Answer: Christmas tree";};
+$("scoreFinal").onclick=()=>{teams.forEach((t,i)=>{let wager=Math.max(0,Math.min(t.score,Number($("w"+i).value)||0));t.score+= $("f"+i).dataset.correct==="yes"?wager:-wager;});renderTeams();$("finalModal").classList.add("hidden");showResults();};
+$("closeFinal").onclick=()=>$("finalModal").classList.add("hidden");$("backResults").onclick=()=>$("results").classList.add("hidden");
+function celebrate(n=20){for(let i=0;i<n;i++){let s=document.createElement("span");s.className="confetti";s.textContent=["🎄","⭐","🎁","❄️","🎉"][i%5];s.style.left=Math.random()*100+"vw";s.style.animationDelay=Math.random()*.7+"s";document.body.append(s);setTimeout(()=>s.remove(),3800)}}
+function startMusic(){try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();if(audio.state==="suspended")audio.resume();if(musicTimer)return;let notes=[523,659,784,659,587,698,880,698],i=0;let play=()=>{if(!musicOn)return;let o=audio.createOscillator(),g=audio.createGain();o.frequency.value=notes[i++%notes.length];g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.025,audio.currentTime+.03);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.25);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.27)};play();musicTimer=setInterval(play,350)}catch(e){}}
+function stopMusic(){if(musicTimer){clearInterval(musicTimer);musicTimer=null}if(audio)audio.suspend()}
+$("music").onclick=()=>{musicOn=!musicOn;if(musicOn){startMusic();$("music").textContent="🔊 Music ON"}else{stopMusic();$("music").textContent="🔇 Music OFF"}};
+
+const fullscreenButton = $("fullscreenBtn");
+function updateFullscreenButton(){
+  fullscreenButton.textContent = document.fullscreenElement ? "⤢ Exit Full Screen" : "⛶ Full Screen";
+}
+fullscreenButton.onclick = async () => {
+  try {
+    if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  } catch (error) {
+    alert("Full screen is not available in this browser. Try pressing F11 on your keyboard.");
+  }
+  updateFullscreenButton();
+};
+document.addEventListener("fullscreenchange", updateFullscreenButton);
+$("musicHelp").onclick=()=>alert("Music is generated by your browser. Use the Music ON/OFF button at the top to mute or unmute.");
+</script></body></html>
